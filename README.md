@@ -51,7 +51,7 @@ On the dashboard, use these **single keys**, without Space:
 | `r` | Recent files |
 | `e` | New empty buffer in insert mode; Esc, then `:w filename` saves it |
 
-The existing `f/g/n/d/t/c/s/q` dashboard actions remain available.
+Use `f/g/n/d/c/q` for files, grep, notes, the daily journal, themes, and quit.
 
 | Try this | Keys | What happens |
 | --- | --- | --- |

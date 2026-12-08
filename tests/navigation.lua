@@ -93,7 +93,9 @@ vim.defer_fn(function()
     assert(vim.fn.maparg(" s", "n"):find("%%s/"))
     assert(vim.fn.maparg("<C-j>", "n"):find("cprevious", 1, true))
     local opts = require("lazy.core.plugin").values(require("lazy.core.config").plugins["snacks.nvim"], "opts", false)
-    assert(#opts.dashboard.preset.keys == 12, "search aliases leaked into dashboard actions")
+    for _, action in ipairs(opts.dashboard.preset.keys) do
+      assert(vim.fn.strchars(action.key) == 1, "unexpected dashboard shortcut: " .. action.key)
+    end
   end)
   -- Search from a nested file while cwd points outside the repository.
   vim.cmd("silent! only!")

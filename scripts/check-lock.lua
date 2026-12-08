@@ -12,3 +12,4 @@ if vim.v.errmsg ~= "" then
   io.stderr:write(vim.v.errmsg .. "\n")
   vim.cmd("cquit 1")
 end
+vim.fn.writefile({ "ok" }, assert(vim.env.KURO_VERIFIED))

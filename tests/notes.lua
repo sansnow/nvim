@@ -45,7 +45,11 @@ vim.defer_fn(function()
       return vim.api.nvim_buf_get_name(0):find("/Journals/", 1, true) ~= nil
     end, 30))
     local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
-    assert(text:find("## Focus", 1, true) and text:find("## Reflection", 1, true), text)
+    for _, line in ipairs(vim.fn.readfile(vim.fn.stdpath("config") .. "/assets/templates/daily.md")) do
+      if line ~= "" and not line:find("{{", 1, true) then
+        assert(text:find(line, 1, true), "missing daily template line: " .. line)
+      end
+    end
     assert(not text:find("{{", 1, true), "template variables were not expanded")
     assert(vim.uv.fs_stat(vim.api.nvim_buf_get_name(0)))
   end)

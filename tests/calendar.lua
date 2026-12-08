@@ -109,7 +109,6 @@ vim.defer_fn(function()
       keys[item.key] = item
     end
     assert(keys.a and keys.l and keys.r and keys.e)
-    assert(#config.preset.keys == 12)
     local build = require("kuro.dashboard").setup()
     for _, size in ipairs({ { 80, 24 }, { 80, 20 }, { 120, 40 }, { 120, 46 } }) do
       vim.o.columns, vim.o.lines = size[1], size[2]

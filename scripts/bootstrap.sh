@@ -67,8 +67,12 @@ if ! command -v fd >/dev/null && command -v fdfind >/dev/null; then
   link_tool "$(command -v fdfind)" fd
 fi
 
+# Forget distro binaries cached by Bash before user-local links were created.
+hash -r
+
 # First startup installs missing plugins from the lock. Check every checkout before reporting success.
 cp "$config/lazy-lock.json" "$tmp/expected-lock.json"
-KURO_EXPECTED_LOCK="$tmp/expected-lock.json" nvim --headless -i NONE "+try | lua dofile(vim.fn.stdpath('config') .. '/scripts/check-lock.lua')
-catch | echomsg v:exception | cquit 1 | endtry" +qa
+KURO_EXPECTED_LOCK="$tmp/expected-lock.json" KURO_VERIFIED="$tmp/verified" \
+  nvim --headless -i NONE "+lua dofile(vim.fn.stdpath('config') .. '/scripts/check-lock.lua')" +qa
+[[ -f "$tmp/verified" ]] || die "Plugin verification did not finish. See Neovim's output above."
 echo 'KURO ready. Put ~/.local/bin on PATH, then open nvim.'
