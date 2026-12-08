@@ -1,0 +1,186 @@
+*kuro.txt*                 KURO workspace guide
+
+KURO                                                        *kuro*
+
+Leader is Space. Sequences below are normal-mode keys unless stated otherwise.
+Press Space and pause for the key guide. Search all mappings with Space sk.
+
+    Space hh / :KuroHelp             This guide
+    Space hl / :KuroHelp lsp         |kuro-lsp|
+    Space hw / :KuroHelp windows     |kuro-windows|
+    Space hs / :KuroHelp search      |kuro-search|
+    Space hk / :KuroHelp keys        |kuro-keys|
+
+In help: Ctrl-] follows a link, Ctrl-t goes back, :q closes the help window.
+These pages are local and work without an internet connection.
+
+==============================================================================
+LANGUAGE TOOLS                                              *kuro-lsp*
+
+Open a source file. Matching servers and formatters install asynchronously on
+first use. Project dependencies and runtimes (Node, Go, Python, etc.) must be
+installed separately. Completion opens as you type; Ctrl-Space requests it.
+
+Navigation ~
+    gd                   Definition picker
+    gD                   Declaration
+    gr / grr             References picker
+    gI / gri             Implementation picker
+    gy / grt             Type definition picker
+    K                    Hover documentation; repeat to enter the float
+    Ctrl-h (insert)      Signature help
+    Space ss             Symbols in this document
+    Space sS / Space vws Workspace symbol search
+
+Edits ~
+    Space cr / grn       Rename the symbol across the project
+    Space ca / gra       Code actions (also works on a visual selection)
+    Space ci             Organize imports, when supported by the server
+    Space cm             Add missing imports in the current file
+    Space cu             Remove unused imports in the current file
+    Space cE             ESLint fix all, when ESLint is attached
+    Space f              Format this buffer with Conform
+    Space uf             Toggle format on save
+    Space uh             Toggle inlay hints
+
+The legacy Space vrn / vca / vrr mappings remain available. Since gr is also
+an exact mapping, Neovim waits briefly for an additional r/i/n/a/t key.
+Server capabilities vary: not every server implements each command.
+
+Diagnostics ~
+    [d / ]d              Previous / next diagnostic, with a float
+    Space vd             Diagnostics at the cursor
+    Space cd             Project diagnostics panel
+    Space cD             Current-buffer diagnostics panel
+    Space lx             Toggle inline diagnostic text
+
+Installation and troubleshooting ~
+    :KuroInstall         Install the main language tools and parsers
+    :KuroInstallExtras   Install additional configured servers
+    :Mason               Inspect installations
+    :MasonLog            Installation errors
+    :ConformInfo         Formatter selection and errors
+    Space cl             :checkhealth vim.lsp (active clients and configuration)
+    Space cR             :KuroLspRestart (restart configured servers)
+    :lua vim.cmd.edit(vim.lsp.log.get_filename())
+                         Open the native LSP log
+
+Check the detected filetype with :set filetype?. If a server is absent, check
+:Mason and the LSP health page, then check the runtime is on PATH. After changing
+PATH or installing a tool outside Neovim, :KuroLspRestart clears executable
+lookup caches and checks again. KURO_OFFLINE=1 disables automatic downloads.
+
+TypeScript/Next/React use the project's TypeScript when available. Astro needs
+its project dependencies. Tailwind and ESLint attach according to their project
+configuration. C/C++ projects should provide compile_commands.json so clangd
+knows include paths and compiler flags. Servers may need time for initial indexing.
+
+Native API reference: |lsp| |vim.lsp.buf.rename()| |vim.diagnostic|
+
+==============================================================================
+WINDOWS AND LAYOUTS                                         *kuro-windows*
+
+A buffer holds file contents; a window displays a buffer; a tab holds a layout.
+Multiple windows can show the same buffer. Tab / Shift-Tab switch buffers.
+
+Create and focus ~
+    Space wv             Create a vertical split (side by side)
+    Space ws             Create a horizontal split (stacked)
+    Space wh/wj/wk/wl    Focus left / down / up / right
+    Space ww             Next window
+    Space wp             Previously focused window
+
+Rearrange existing windows ~
+    Space wV             Put all normal windows side by side
+    Space wS             Stack all normal windows top to bottom
+    Space wt             Toggle between those two layouts
+    Space wH/wJ/wK/wL    Move this window to the far left / bottom / top / right
+    Space wx             Swap this window with the next window
+    Space wr / Space wR Rotate windows forward / backward
+    Space wT             Move this window into a new tab (requires another split)
+
+:KuroLayout vertical, :KuroLayout horizontal and :KuroLayout toggle are command
+versions of wV, wS and wt. They preserve buffers, unsaved contents and focus;
+floating windows are excluded. A nested layout is flattened in reading order.
+
+Size and close ~
+    Space w=             Equalize sizes
+    Ctrl-Up/Down         Increase / decrease height by two rows
+    Ctrl-Left/Right      Decrease / increase width by four columns
+    Space w+ / Space w-  Increase / decrease height by one row
+    Space w> / Space w<  Increase / decrease width by one column
+    Space wc             Close this window
+    Space wo             Keep only this window
+
+Use Ctrl-w followed by a count and +, -, > or < for a specific size change.
+Space w alone still saves after the mapping timeout; Ctrl-s saves immediately.
+Ctrl-j/k retain quickfix navigation. Ctrl-l retains Harpoon file 3.
+Native commands may refuse to close a window with unsaved contents; save it
+or use :hide to keep its buffer while closing its window.
+
+Native reference: |windows| |window-moving| |window-resize| |CTRL-W|
+
+==============================================================================
+SEARCH                                                     *kuro-search*
+
+    Space / / Space sg   Live grep across the current file's Git repository
+    Space ps             Same project grep (legacy)
+    Space sG             Live grep in the current file's directory
+    Space sw / Space pw  Search the word under the cursor or visual selection
+    Space sb             Search lines in the current buffer
+    Space pf / Ctrl-p    File picker / Git file picker
+    Space po             Recent files
+    Space pb             Open buffers
+    Space sh / Space ph  Neovim help tags
+    Space sm / Space pm  Installed man pages with previews
+    Space sk / Space pk  Keymaps
+    Space sc             Commands
+    Space sR             Resume the previous picker
+
+Project grep follows the current file's Git root; outside a Git repository it
+uses Neovim's working directory (:pwd). Directory grep uses the current file's
+parent directory, or :pwd for unnamed/special buffers. Word/selection searches
+are literal; live grep accepts ripgrep patterns and uses smart-case matching.
+Hidden files are included; .git and common dependency/build folders are excluded.
+
+In a picker: type to filter, Ctrl-j/k move, Enter opens, Esc closes.
+Ctrl-q sends results to quickfix. Outside the picker, Ctrl-k goes to the next
+quickfix entry and Ctrl-j to the previous one. Use :copen to see the list.
+Man-page search needs man and its index (typically mandb). :Man git opens a page
+directly. Help and man pages are independent of a language server.
+
+Space sr starts a whole-word substitution in the current file; edit the
+replacement and press Enter. Space s retains this legacy action too, but waits
+for the mapping timeout because it is also a prefix for search shortcuts.
+To review each replacement, add c to the substitution flags before Enter.
+
+Native reference: |:grep| |quickfix| |:substitute| |help| |:Man|
+
+==============================================================================
+QUICK KEY INDEX                                            *kuro-keys*
+
+    Space uu             Toggle undo history (cursor movement changes the buffer)
+    - / Space e          Floating Oil file manager; edit names then :w to apply
+    Space a / Ctrl-e     Bookmark file / open Harpoon menu
+    Space 1..4           Jump to bookmarked files
+    Space bn             New empty buffer
+    Space pL             Plugins (:Lazy)
+    Space ut / Space ub  Theme picker / switch dark-light preference
+    Space tt             Floating terminal (Esc Esc enters terminal normal mode)
+    Space pr             Restore this project's session
+    Space nf / Space ns  Notes picker / vault search
+    Space nd / Space nD  Today's journal / calendar
+    Space nn             New note
+    Space nt / Space nT  Open tasks in vault / project
+    Space nc / Space na  Cycle checkbox / add checkbox
+    Space nC             TODO/FIXME/NOTE comments picker
+    Space mt / Space mr  Markdown tour / toggle Markdown rendering
+    Space tb / F5        Toggle breakpoint / start or continue debugging
+
+Dashboard single keys (no Space):
+    e new file   f files   g grep    n notes    d journal   a calendar
+    r recent     t tasks   c themes  s session  l plugins   q quit
+
+More details: README.md in the configuration directory.
+
+vim:tw=78:ts=8:noet:ft=help:norl:
