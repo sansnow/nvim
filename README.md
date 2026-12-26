@@ -145,11 +145,10 @@ reference picker and waits briefly for its longer LSP aliases.
 
 ## Daily DSA practice
 
-Open Neovim without a file to see three practice shortcuts on the KURO dashboard.
-Press **L** for LeetCode and your current streak, **S** for your Striver progress
-and **D** for today's challenge. Lowercase `d` still opens your journal.
-The dashboard reads local progress immediately and refreshes LeetCode in the
-background. Only the current UTC day's challenge is shown from the cache.
+Press **P** on the KURO dashboard to show or hide your LeetCode streak,
+Striver progress and today's challenge. They start hidden. **L** opens
+LeetCode, **S** opens Striver and **D** opens the daily challenge even when
+the stats are hidden. Lowercase `d` still opens your journal.
 
 Start with `:StriverDaily` (**Space ln**) for the first unfinished exercise.
 The bundled [Striver A2Z sheet](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet)

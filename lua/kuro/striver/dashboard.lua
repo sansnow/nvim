@@ -37,7 +37,10 @@ local function decode(raw)
 end
 
 local function active(dash)
-  return dash.win and api.nvim_win_is_valid(dash.win) and api.nvim_win_get_buf(dash.win) == dash.buf
+  return dash.show_practice
+    and dash.win
+    and api.nvim_win_is_valid(dash.win)
+    and api.nvim_win_get_buf(dash.win) == dash.buf
 end
 
 -- Only a real dashboard starts requests. Resizing and redrawing reuse its state.
@@ -62,7 +65,7 @@ local function attach(dash)
       return
     end
     local now = os.time()
-    if event and event.event == "FocusGained" and now - (state.checked or 0) < 60 then
+    if (not event or event.event == "FocusGained") and now - (state.checked or 0) < 60 then
       return
     end
     state.checked, state.busy = now, true
@@ -87,7 +90,7 @@ local function attach(dash)
     group = dash.augroup,
     callback = vim.schedule_wrap(refresh),
   })
-  vim.schedule(refresh)
+  state.refresh = refresh
   return state
 end
 
@@ -121,6 +124,9 @@ local difficulty = { Easy = "DiagnosticOk", Medium = "DiagnosticWarn", Hard = "D
 
 function M.items(dash)
   local state = dash.kuro_practice or (dash.buf and attach(dash)) or {}
+  if state.refresh and os.time() - (state.checked or 0) >= 60 then
+    vim.schedule(state.refresh)
+  end
   local info = state.snapshot
   local offline = state.failed or vim.env.KURO_OFFLINE == "1" or vim.fn.executable("curl") == 0
   local streak = offline and "Offline" or "…"

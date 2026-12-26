@@ -202,6 +202,24 @@ local function test()
   assert(requests == 2 and has("2 today"))
   vim.env.KURO_OFFLINE = "1"
   vim.system = system
+  vim.cmd.tabnew()
+  local home = Snacks.dashboard.open({ win = 0, buf = 0 })
+  local function clean_home()
+    assert(has("KURO") and has("Daily journal"))
+    assert(not has("LeetCode") and not has("Striver") and not has("Daily challenge"))
+    for _, key in ipairs({ "P", "L", "S", "D" }) do
+      assert(vim.fn.maparg(key, "n", false, true).buffer == 1, key)
+    end
+  end
+  clean_home()
+  assert(not home.kuro_practice)
+  press("P")
+  assert(has("LeetCode streak") and has("Striver A2Z") and has("Daily challenge"))
+  press("P")
+  home:update()
+  clean_home()
+  press("S")
+  assert(vim.bo.filetype == "striver")
   local dashboard = require("kuro.striver.dashboard")
   local mock = {
     opts = { width = 48 },

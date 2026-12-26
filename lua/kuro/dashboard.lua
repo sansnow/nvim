@@ -1,5 +1,33 @@
 local M = {}
 
+local function practice_items(dashboard)
+  if dashboard and dashboard.buf and dashboard.show_practice == nil then
+    dashboard.show_practice = false
+    vim.keymap.set("n", "P", function()
+      dashboard.show_practice = not dashboard.show_practice
+      dashboard:update()
+    end, { buffer = dashboard.buf, desc = "Toggle practice stats" })
+  end
+  if dashboard and dashboard.show_practice then
+    local cards = require("kuro.striver.dashboard").items(dashboard)
+    cards[#cards].padding = 1
+    return cards, #cards + 1
+  end
+  -- Keep direct shortcuts without loading practice data on startup.
+  local shortcuts = {
+    { hidden = true, key = "L", action = ":Leet" },
+    { hidden = true, key = "S", action = ":Striver" },
+    {
+      hidden = true,
+      key = "D",
+      action = function()
+        require("kuro.striver.leet").open()
+      end,
+    },
+  }
+  return shortcuts, 0
+end
+
 local function read(name)
   local lines = vim.fn.readfile(vim.fn.stdpath("config") .. "/assets/" .. name)
   local width = 0
@@ -32,9 +60,8 @@ function M.setup()
   return function(dashboard)
     local roomy = vim.o.lines >= 36
     local key_count = dashboard and #dashboard.opts.preset.keys or 12
-    local practice = require("kuro.striver.dashboard").items(dashboard or { opts = { width = 48 } })
-    practice[#practice].padding = 1
-    local max_height = vim.o.lines - key_count - #practice - (roomy and 9 or 5)
+    local practice, rows = practice_items(dashboard)
+    local max_height = vim.o.lines - key_count - rows - (roomy and 8 or 4)
     local art
     for _, candidate in ipairs(variants) do
       if candidate.height <= max_height and candidate.width <= vim.o.columns - 4 then
