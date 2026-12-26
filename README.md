@@ -170,7 +170,19 @@ and comments vary by article. Open `o` for diagrams or if the site format change
 Use `R` to refresh a cached article. The index, progress, cached articles and
 eight original C++ and Python example pairs work offline.
 
-Progress is manual and local. Your solutions and progress live under
+Accepted submissions from leetcode.nvim immediately check every row with
+the same LeetCode link. To pick up solves from the website, the sheet syncs
+when opened or refocused (at most once per minute) and every five minutes
+while active. Use `:StriverSync` or press `R` in the sheet to sync now.
+The sync only reads LeetCode and updates your local sheet.
+
+The status list provides no completion dates, so imports count toward totals
+without increasing today's count. Manual checks and review stars are preserved.
+Uncheck a synced row with `x` to practice again. It stays unchecked on later
+imports until you check it or submit another accepted solution in Neovim.
+Rows without a LeetCode link stay manual.
+
+Your solutions and progress live under
 `stdpath("data")/striver`, and editorial copies under `stdpath("cache")/striver`.
 Keep account cookies private. They never belong in this repository.
 

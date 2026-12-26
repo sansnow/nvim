@@ -43,6 +43,33 @@ function M.toggle(item, field)
   return state
 end
 
+-- The status list has no solve dates. Reserve dated completions for manual
+-- checks and submissions observed in Neovim, so a backfill never pads "today".
+function M.accepted(slugs, live)
+  local state = M.progress()
+  local matched, added, changed = 0, 0, false
+  for _, item in ipairs(M.items) do
+    if item.leet and slugs[item.leet] then
+      matched = matched + 1
+      local row = state[item.key] or {}
+      -- Remember imported links even when x later clears a check for revision.
+      if not row.leetcode or live then
+        if not row.done then
+          row.done = live and os.date("%Y-%m-%d") or true
+          added = added + 1
+        end
+        row.leetcode = true
+        state[item.key] = row
+        changed = true
+      end
+    end
+  end
+  if changed then
+    save(statefile, state)
+  end
+  return matched, added
+end
+
 function M.practice(item, lang)
   local dir = root .. "/practice/" .. item.key
   vim.fn.mkdir(dir, "p")

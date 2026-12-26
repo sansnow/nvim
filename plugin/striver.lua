@@ -6,6 +6,10 @@ vim.api.nvim_create_user_command("StriverDaily", function()
   require("kuro.striver").open("", true)
 end, { desc = "Jump to the next unfinished Striver practice problem" })
 
+vim.api.nvim_create_user_command("StriverSync", function()
+  require("kuro.striver.sync").run(true)
+end, { desc = "Sync accepted LeetCode problems to Striver" })
+
 local function map(key, action, desc)
   vim.keymap.set("n", "<leader>l" .. key, action, { desc = desc, silent = true })
 end

@@ -95,6 +95,90 @@ local function test()
   vim.cmd("Striver subsets ii")
   press("s")
   assert(has("uniqueSubsets"))
+  vim.cmd.close()
+
+  -- Exercise the real submission result handler without submitting anything.
+  vim.cmd("Striver two sum")
+  local sheet = api.nvim_get_current_buf()
+  local question = { title_slug = "two-sum" }
+  local list = require("leetcode.cache.problemlist")
+  local cache = { data = { question } }
+  list.read = function()
+    return cache
+  end
+  list.write = function(value)
+    cache = value
+  end
+  require("leetcode.config").stats.update_streak = function() end
+  local popup = {
+    border = { set_highlight = function() end },
+    renderer = { handle_res = function() end },
+    console = { question = { q = question } },
+    draw = function() end,
+  }
+  local function judge(submission, code)
+    require("leetcode-ui.popup.console.result").handle(popup, { _ = { submission = submission }, status_code = code })
+    vim.wait(50)
+  end
+  judge(false, 10)
+  judge(true, 11)
+  assert(question.status == "notac" and not data.progress()["arrays-37"])
+  vim.cmd.tabnew()
+  local active = api.nvim_get_current_buf()
+  judge(true, 10)
+  assert(api.nvim_get_current_buf() == active and question.status == "ac")
+  assert(data.progress()["arrays-37"].done == os.date("%Y-%m-%d"))
+  vim.cmd.close()
+  assert(api.nvim_get_current_buf() == sheet and vim.fn.getline("."):find("[x]", 1, true))
+  press("*")
+  local sync = require("kuro.striver.sync")
+  local function response(rows)
+    return { code = 0, stdout = vim.json.encode({ user_name = "fixture", stat_status_pairs = rows }) }
+  end
+  assert(not sync.parse({ code = 28 }))
+  assert(not sync.parse({ code = 0, stdout = "invalid" }))
+  assert(not sync.parse({ code = 0, stdout = '{"stat_status_pairs":[],"user_name":""}' }))
+  local slugs = sync.parse(response({
+    { status = "ac", stat = { question__title_slug = "two-sum" } },
+    { status = "ac", stat = { question__title_slug = "subsets" } },
+    { status = "notac", stat = { question__title_slug = "subsets-ii" } },
+  }))
+  assert(vim.tbl_count(slugs) == 2 and not slugs["subsets-ii"])
+  local matched, added = data.accepted(slugs, false)
+  assert(matched == 4 and added == 3)
+  local progress = data.progress()
+  assert(progress["arrays-37"].star and progress["arrays-37"].done == os.date("%Y-%m-%d"))
+  assert(progress["recursion-867"].done == true and not progress["recursion-868"])
+  press("x")
+  assert(select(2, data.accepted(slugs, false)) == 0)
+  assert(not data.progress()["arrays-37"].done and data.progress()["arrays-37"].star)
+  judge(true, 10)
+  judge(true, 11)
+  assert(data.progress()["arrays-37"].done and has("2 today"))
+  -- Exercise automatic refresh with a fake HTTP response, then restore offline mode.
+  local system = vim.system
+  local session = root .. "/cache/leetcode/cookie"
+  vim.fn.writefile({ "LEETCODE_SESSION=fixture" }, session)
+  local requests = 0
+  vim.system = function(cmd, opts, cb)
+    requests = requests + 1
+    assert(not table.concat(cmd, " "):find("fixture"))
+    assert(opts.stdin:find("fixture"))
+    cb(response({ { status = "ac", stat = { question__title_slug = "subsets-ii" } } }))
+  end
+  vim.env.KURO_OFFLINE = nil
+  vim.cmd("Striver subsets ii")
+  assert(vim.wait(500, function()
+    return has("[x]")
+  end))
+  api.nvim_exec_autocmds("FocusGained", { buffer = sheet })
+  assert(requests == 1 and data.progress()["recursion-868"].done == true)
+  vim.cmd.StriverSync()
+  vim.wait(50)
+  assert(requests == 2 and has("2 today"))
+  vim.env.KURO_OFFLINE = "1"
+  vim.system = system
+  print("PASS accepted submission hook, background refresh, historical import and manual overrides")
   assert(vim.v.errmsg == "", vim.v.errmsg)
   print("PASS Striver catalog, progress, review, daily, reader, practice and LeetCode session")
 end

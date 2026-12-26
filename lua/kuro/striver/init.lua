@@ -2,7 +2,7 @@ local api = vim.api
 local data = require("kuro.striver.data")
 local M = {}
 local ns = api.nvim_create_namespace("striver")
-local sheet, query, view
+local sheet, query, view, daily_target
 local views = { "All", "Unfinished", "Review", "Solved", "LeetCode" }
 
 local function tab(name)
@@ -246,7 +246,7 @@ local function render(target, daily)
   local line, draw = page(sheet)
   line(("  STRIVER   /   A2Z      %d / %d complete      %d today"):format(done, #data.items, today), "Title")
   line("  Enter  Read    c  Code    l  LeetCode    v  Video    s  Solution    o  Source", "Special")
-  line("  x  Done    *  Review    f  View    F  Filter    [ ]  Topic    q  Close", "Comment")
+  line("  x  Done    *  Review    f  View    F  Filter    [ ]  Topic    R  Sync    q  Close", "Comment")
   line(
     "  "
       .. views[view]
@@ -292,6 +292,7 @@ local function render(target, daily)
     vim.notify("All Striver practice problems completed!")
   end
   api.nvim_win_set_cursor(0, { cursor or first or 1, 0 })
+  daily_target = daily and rows[cursor] or nil
 end
 
 local function setup()
@@ -352,8 +353,26 @@ local function setup()
       end
     end)
   end
+  map("R", "Sync accepted LeetCode problems", function()
+    vim.cmd.StriverSync()
+  end)
   map("O", "Open full Striver sheet", function()
     open_url(data.sheet)
+  end)
+end
+
+function M.refresh()
+  local win = sheet and vim.fn.win_findbuf(sheet)[1]
+  if not win then
+    return
+  end
+  api.nvim_win_call(win, function()
+    local item = selected()
+    if daily_target and item == daily_target then
+      render(nil, true)
+    else
+      render(item)
+    end
   end)
 end
 
@@ -366,9 +385,11 @@ function M.open(filter, daily)
     vim.wo.cursorline = true
     vim.wo.winbar = "  A2Z   %<Enter Read    c Code    l LeetCode    s Solution    x Done    F Filter    q Close"
     setup()
+    require("kuro.striver.sync").watch(sheet)
   end
   query, view = filter or "", 1
   render(not daily and selected() or nil, daily)
+  require("kuro.striver.sync").run(false)
 end
 
 return M

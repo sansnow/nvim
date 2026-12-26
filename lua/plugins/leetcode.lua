@@ -10,6 +10,13 @@ return {
       plugins = { non_standalone = true },
       editor = { reset_previous_code = false },
       logging = false,
+      hooks = {
+        enter = {
+          function()
+            require("kuro.striver.sync").attach()
+          end,
+        },
+      },
     },
     config = function(_, opts)
       local leet = require("leetcode")

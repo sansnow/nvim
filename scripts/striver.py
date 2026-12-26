@@ -48,6 +48,8 @@ def catalog(stream):
                 link = row.get("leetcode_link", "")
                 if link and "/discuss/" not in link:
                     item["leet"] = re.match(r"https://leetcode.com/problems/([\w-]+)", link)[1]
+                if item.get("leet") == "implement-strstr":
+                    item["leet"] = "find-the-index-of-the-first-occurrence-in-a-string"
                 items.append(item)
     if len({i["key"] for i in items}) != len(items) or len(items) < 450:
         raise ValueError("Unexpected sheet layout")
