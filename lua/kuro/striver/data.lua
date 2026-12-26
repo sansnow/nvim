@@ -22,6 +22,15 @@ for n, item in ipairs(M.items) do
   item.number = n
 end
 
+function M.dashboard(value)
+  local path = cache .. "/dashboard.json"
+  if value then
+    save(path, value)
+  elseif vim.fn.filereadable(path) == 1 then
+    return read(path)
+  end
+end
+
 local statefile = root .. "/progress.json"
 function M.progress()
   if vim.fn.filereadable(statefile) == 0 then
@@ -70,33 +79,16 @@ function M.accepted(slugs, live)
   return matched, added
 end
 
-function M.practice(item, lang)
-  local dir = root .. "/practice/" .. item.key
-  vim.fn.mkdir(dir, "p")
-  local file = dir .. "/Solution." .. M.languages[lang]
-  vim.cmd.vsplit(vim.fn.fnameescape(file))
-  vim.wo.winbar = ""
-  if vim.fn.filereadable(file) == 0 and not vim.bo.modified then
-    local prefix = lang == "python" and "# " or "// "
-    local lines = { prefix .. item.title, prefix .. item.topic .. " / " .. item.section, "" }
-    if lang == "cpp" then
-      vim.list_extend(lines, { "#include <iostream>", "#include <vector>", "", "int main() {", "  ", "}" })
-    elseif lang == "java" then
-      vim.list_extend(lines, { "class Solution {", "  public static void main(String[] args) {", "    ", "  }", "}" })
-    elseif lang == "go" then
-      vim.list_extend(lines, { "package main", "", "func main() {", "  ", "}" })
-    end
-    vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
-    local closing = { java = 2, cpp = 1, go = 1 }
-    vim.api.nvim_win_set_cursor(0, { #lines - (closing[lang] or 0), 0 })
-  end
+function M.problem_url(item)
+  local encode = vim.uri and vim.uri.encode or vim.uri_encode
+  return "https://takeuforward.org/practice/dsa/" .. encode(item.slug, "rfc3986")
 end
 
 function M.url(item)
   if item.blog then
     return "https://takeuforward.org" .. item.blog
-  elseif item.leet then
-    return "https://leetcode.com/problems/" .. item.leet .. "/"
+  elseif not item.lesson then
+    return M.problem_url(item)
   end
   return M.sheet
 end
@@ -109,22 +101,19 @@ function M.video(item)
     .. (vim.uri and vim.uri.encode or vim.uri_encode)("take U forward Striver " .. item.title, "rfc2396")
 end
 
--- Fetch only the public article the reader requested. Keep the last working
--- copy on a failed refresh and treat all remote text as display data.
-function M.article(item, refresh, callback)
-  local fallback = require("kuro.striver.examples")[item.slug]
-  if not item.blog then
-    return callback(fallback)
+-- Cache public prompts and editorials independently. Starting an exercise
+-- should not have to download the solution first.
+local function fetch(item, kind, url, refresh, callback)
+  local path = cache .. "/" .. item.key .. (kind == "practice" and "-problem" or "") .. ".json"
+  local ok, previous = false, nil
+  if vim.fn.filereadable(path) == 1 then
+    ok, previous = pcall(read, path)
   end
-  local path = cache .. "/" .. item.key .. ".json"
-  if not refresh and vim.fn.filereadable(path) == 1 then
-    local ok, article = pcall(read, path)
-    if ok and article and article.prompt then
-      return callback(article)
-    end
+  if ok and type(previous) == "table" and previous.prompt and not refresh then
+    return callback(previous)
   end
   local function fail()
-    callback(fallback, "Editorial unavailable. Use o to open the source or R to retry.")
+    callback(ok and previous or nil, "Unavailable · R retry   o source")
   end
   if vim.env.KURO_OFFLINE == "1" or vim.fn.executable("curl") == 0 or vim.fn.executable("python3") == 0 then
     return fail()
@@ -140,7 +129,7 @@ function M.article(item, refresh, callback)
       "20",
       "--max-filesize",
       "8388608",
-      M.url(item),
+      url,
     },
     {},
     vim.schedule_wrap(function(response)
@@ -148,7 +137,7 @@ function M.article(item, refresh, callback)
         return fail()
       end
       vim.system(
-        { "python3", "-I", config .. "/scripts/striver.py", "article" },
+        { "python3", "-I", config .. "/scripts/striver.py", kind, item.key:match("(%d+)$") },
         { stdin = response.stdout },
         vim.schedule_wrap(function(decoded)
           if decoded.code ~= 0 then
@@ -163,6 +152,28 @@ function M.article(item, refresh, callback)
       )
     end)
   )
+end
+
+function M.article(item, refresh, callback)
+  local fallback = require("kuro.striver.examples")[item.slug]
+  if not item.blog then
+    return callback(fallback)
+  end
+  fetch(item, "article", M.url(item), refresh, function(result, err)
+    callback(result or fallback, err)
+  end)
+end
+
+function M.problem(item, refresh, callback)
+  if item.lesson then
+    return M.article(item, refresh, callback)
+  end
+  fetch(item, "practice", M.problem_url(item), refresh, function(result)
+    if result then
+      return callback(result)
+    end
+    M.article(item, refresh, callback)
+  end)
 end
 
 return M

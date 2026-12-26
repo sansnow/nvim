@@ -66,6 +66,17 @@ local function test()
 
   vim.cmd.StriverDaily()
   assert(vim.fn.getline("."):find("Pattern 1$"))
+  assert(vim.wo.number and vim.wo.relativenumber)
+  press("<Tab>")
+  assert(vim.fn.getline("."):find("Pattern 2$"))
+  press("<S-Tab>")
+  press("?")
+  assert(has("NAVIGATE"))
+  press("q")
+  pick("Sorting")
+  press("t")
+  assert(vim.fn.getline("."):find("Selection Sort$"))
+  vim.cmd.StriverDaily()
   press("x")
   press("*")
   assert(has("1 today") and data.progress()["beginner-problem-401"].star)
@@ -85,6 +96,19 @@ local function test()
   assert(has("def two_sum"))
   press("c")
   assert(vim.fn.expand("%:t") == "Solution.py")
+  assert(vim.wo.number and vim.wo.relativenumber)
+  assert(has("def twoSum(self, nums: list[int], target: int) -> list[int]:"))
+  assert(vim.trim(vim.fn.getline(".")) == "pass")
+  api.nvim_buf_set_lines(0, 0, -1, false, { "# unsaved answer" })
+  press(",p")
+  pick("cpp")
+  press("C")
+  assert(vim.fn.winnr("$") == 2 and has("vector<int> twoSum(vector<int>& nums, int target)"))
+  press(",p")
+  pick("python")
+  press("C")
+  assert(vim.fn.winnr("$") == 2)
+  assert(vim.fn.getline(1) == "# unsaved answer" and vim.bo.modified)
   api.nvim_buf_set_lines(0, 0, -1, false, { "print(42)" })
   vim.cmd("silent write")
   vim.cmd.close()
@@ -94,7 +118,7 @@ local function test()
   vim.cmd.close()
   vim.cmd("Striver subsets ii")
   press("s")
-  assert(has("uniqueSubsets"))
+  assert(has("unique_subsets"))
   vim.cmd.close()
 
   -- Exercise the real submission result handler without submitting anything.
@@ -178,6 +202,26 @@ local function test()
   assert(requests == 2 and has("2 today"))
   vim.env.KURO_OFFLINE = "1"
   vim.system = system
+  local dashboard = require("kuro.striver.dashboard")
+  local mock = {
+    opts = { width = 48 },
+    kuro_practice = {
+      snapshot = {
+        date = os.date("!%Y-%m-%d"),
+        streak = 0,
+        number = "1",
+        title = "Example",
+        difficulty = "Easy",
+      },
+    },
+  }
+  local cards = dashboard.items(mock)
+  assert(cards[1].key == "L" and cards[1].desc[3][1]:find("0 days"))
+  assert(cards[2].key == "S" and cards[2].desc[#cards[2].desc][1]:find("6/495"))
+  assert(cards[3].key == "D" and cards[3].desc[1][1]:find("Example"))
+  mock.kuro_practice.snapshot.date = "2000-01-01"
+  assert(not dashboard.items(mock)[3].desc[1][1]:find("Example"))
+  print("PASS relative numbers, navigation, typed starters and dashboard")
   print("PASS accepted submission hook, background refresh, historical import and manual overrides")
   assert(vim.v.errmsg == "", vim.v.errmsg)
   print("PASS Striver catalog, progress, review, daily, reader, practice and LeetCode session")

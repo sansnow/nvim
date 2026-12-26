@@ -80,26 +80,22 @@ add(
 
 add(
   "subsets-i",
-  "List all subsets of distinct integers, including the empty set. For [1, 2], return [], [1], [2] and [1, 2].",
-  "Before adding a value, all subsets that omit it already exist. Copy them with the value included to cover the other half. Output size is O(n · 2ⁿ).",
-  [=[def subsets(nums):
-    result = [[]]
+  "Return the sums of all subsets, including the empty set. For [1, 2], return [0, 1, 2, 3].",
+  "For each value, keep the sums that omit it and append one new sum for each subset that includes it. Each subset contributes once, even when sums repeat. O(2ⁿ) time and space.",
+  [=[def subsetSums(nums):
+    sums = [0]  # The empty subset.
     for x in nums:
-        # Finish the copies before extending the original list.
-        result += [part + [x] for part in result]
-    return result]=],
+        sums += [total + x for total in sums]
+    return sums]=],
   [=[#include <vector>
-std::vector<std::vector<int>> subsets(const std::vector<int>& nums) {
-    std::vector<std::vector<int>> out(1);
+std::vector<int> subsetSums(const std::vector<int>& nums) {
+    std::vector<int> sums{0};
     for (int x : nums) {
-        auto count = out.size();  // Only extend the previous generation.
-        for (std::size_t i = 0; i < count; ++i) {
-            auto part = out[i];
-            part.push_back(x);
-            out.push_back(part);
-        }
+        auto count = sums.size();  // Only use sums from before adding x.
+        for (std::size_t i = 0; i < count; ++i)
+            sums.push_back(sums[i] + x);
     }
-    return out;
+    return sums;
 }]=]
 )
 
@@ -136,26 +132,20 @@ std::vector<std::vector<int>> uniqueSubsets(std::vector<int> nums) {
 
 add(
   "removing-given-node-in-dll",
-  "Given the head of a doubly linked list and a node in it, detach that node and return the new head. Nodes have prev and next links.",
-  "Bridge both neighbors across the gap. If the left neighbor is missing, we removed the head. This takes O(1) time and space. The caller owns the detached node.",
-  [=[def detach(head, node):
+  "Remove the specified non-head node from a doubly linked list. Only the node reference is given.",
+  "The previous node always exists. Connect it to the next node, then repair the backward link unless we removed the tail. O(1) time and space.",
+  [=[def deleteGivenNode(node):
     left, right = node.prev, node.next
-    if left:
-        left.next = right
-    else:
-        head = right  # The first node has no predecessor.
-    if right:
+    left.next = right
+    if right:  # A tail has no successor.
         right.prev = left
-    node.prev = node.next = None
-    return head]=],
-  [=[struct Node { Node *prev, *next; };
-Node* detach(Node* head, Node* node) {
+    node.prev = node.next = None]=],
+  [=[struct ListNode { ListNode *prev, *next; };
+void deleteGivenNode(ListNode* node) {
     auto left = node->prev, right = node->next;
-    if (left) left->next = right;
-    else head = right;  // The first node has no predecessor.
-    if (right) right->prev = left;
+    left->next = right;
+    if (right) right->prev = left;  // Skip this for the tail.
     node->prev = node->next = nullptr;
-    return head;
 }]=]
 )
 
@@ -184,7 +174,7 @@ long long averageWait(std::vector<int> jobs) {
 
 add(
   "number-of-islands",
-  "Count connected groups of '1' cells in a rectangular grid of '0' and '1'. Use four directions for LeetCode 200. For an eight-direction variant, also visit diagonal neighbors. The solution modifies the grid.",
+  "Count connected groups of '1' cells in a rectangular grid of '0' and '1'. Striver counts all eight directions, including diagonals. LeetCode 200 uses only four. The solution modifies the grid.",
   "Each unvisited land cell starts one island. Flood-fill it immediately so the scan cannot count it twice. Each cell is visited at most once. Time and worst-case stack space are O(rows × columns).",
   [=[def islands(grid):
     count = 0
@@ -197,10 +187,11 @@ add(
             grid[i][j] = "0"
             while stack:
                 r, c = stack.pop()
-                for x, y in ((r+1,c), (r-1,c), (r,c+1), (r,c-1)):
-                    if 0 <= x < len(grid) and 0 <= y < len(row) and grid[x][y] == "1":
-                        grid[x][y] = "0"  # Mark now so we push it only once.
-                        stack.append((x, y))
+                for x in range(max(0, r-1), min(len(grid), r+2)):
+                    for y in range(max(0, c-1), min(len(row), c+2)):
+                        if grid[x][y] == "1":
+                            grid[x][y] = "0"  # Mark now to push it only once.
+                            stack.append((x, y))
     return count]=],
   [=[#include <utility>
 #include <vector>
@@ -221,7 +212,8 @@ int islands(std::vector<std::vector<char>>& grid) {
             while (!stack.empty()) {
                 auto [r, c] = stack.back();
                 stack.pop_back();
-                visit(r+1,c); visit(r-1,c); visit(r,c+1); visit(r,c-1);
+                for (int x = r-1; x <= r+1; ++x)
+                    for (int y = c-1; y <= c+1; ++y) visit(x, y);
             }
         }
     }

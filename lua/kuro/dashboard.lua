@@ -32,7 +32,9 @@ function M.setup()
   return function(dashboard)
     local roomy = vim.o.lines >= 36
     local key_count = dashboard and #dashboard.opts.preset.keys or 12
-    local max_height = vim.o.lines - key_count - (roomy and 8 or 4)
+    local practice = require("kuro.striver.dashboard").items(dashboard or { opts = { width = 48 } })
+    practice[#practice].padding = 1
+    local max_height = vim.o.lines - key_count - #practice - (roomy and 9 or 5)
     local art
     for _, candidate in ipairs(variants) do
       if candidate.height <= max_height and candidate.width <= vim.o.columns - 4 then
@@ -50,6 +52,7 @@ function M.setup()
       sections[#sections + 1] =
         { text = { { "無常  ·  静かな心", hl = "SnacksDashboardFooter" } }, align = "center", padding = 1 }
     end
+    vim.list_extend(sections, practice)
     sections[#sections + 1] = { section = "keys", gap = 0, padding = 1 }
     sections[#sections + 1] = { section = "startup", icon = "◌ " }
     return sections

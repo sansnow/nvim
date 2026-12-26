@@ -1,4 +1,5 @@
 local M = {}
+local client = require("kuro.striver.client")
 local data = require("kuro.striver.data")
 local busy, last, hooked
 local signin = "Sign in with :Leet or refresh your session with :Leet cookie update."
@@ -82,12 +83,8 @@ function M.run(manual, callback)
   if not manual and last and os.time() - last < 60 then
     return
   end
-  local path = vim.fn.stdpath("cache") .. "/leetcode/cookie"
-  if vim.fn.filereadable(path) ~= 1 then
-    return finish(signin)
-  end
-  local cookie = vim.fn.readfile(path, "", 1)[1] or ""
-  if not cookie:find("LEETCODE_SESSION=[^; ]+") or cookie:find("[\r\n]") then
+  local cookie = client.cookie()
+  if not cookie then
     return finish(signin)
   end
   if vim.fn.executable("curl") == 0 then
@@ -95,37 +92,15 @@ function M.run(manual, callback)
   end
 
   busy, last = true, os.time()
-  vim.system(
-    {
-      "curl",
-      "-q",
-      "-fsS",
-      "--compressed",
-      "--max-time",
-      "25",
-      "--max-filesize",
-      "16777216",
-      "--referer",
-      "https://leetcode.com/",
-      "--user-agent",
-      "Mozilla/5.0 (X11; Linux x86_64; rv:123.0) Gecko/20100101 Firefox/123.0",
-      "--header",
-      "Accept: application/json",
-      "--header",
-      "@-",
-      "https://leetcode.com/api/problems/algorithms/",
-    },
-    { stdin = "Cookie: " .. cookie .. "\n" },
-    vim.schedule_wrap(function(response)
-      busy = false
-      local slugs, err = M.parse(response)
-      if not slugs then
-        return finish(err)
-      end
-      local matched, added = merge(slugs, false)
-      finish(nil, ("%d accepted · %d linked rows · %d newly completed"):format(vim.tbl_count(slugs), matched, added))
-    end)
-  )
+  client.request(cookie, nil, function(response)
+    busy = false
+    local slugs, err = M.parse(response)
+    if not slugs then
+      return finish(err)
+    end
+    local matched, added = merge(slugs, false)
+    finish(nil, ("%d accepted · %d linked rows · %d newly completed"):format(vim.tbl_count(slugs), matched, added))
+  end)
 end
 
 function M.watch(buf)

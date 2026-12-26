@@ -145,6 +145,12 @@ reference picker and waits briefly for its longer LSP aliases.
 
 ## Daily DSA practice
 
+Open Neovim without a file to see three practice shortcuts on the KURO dashboard.
+Press **L** for LeetCode and your current streak, **S** for your Striver progress
+and **D** for today's challenge. Lowercase `d` still opens your journal.
+The dashboard reads local progress immediately and refreshes LeetCode in the
+background. Only the current UTC day's challenge is shown from the cache.
+
 Start with `:StriverDaily` (**Space ln**) for the first unfinished exercise.
 The bundled [Striver A2Z sheet](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet)
 has 453 practice problems and 42 lessons. `:Striver` (**Space ls**) opens
@@ -152,23 +158,35 @@ the whole sheet. Try `:Striver two sum` or `:Striver binary search` to narrow it
 
 | In the sheet | Action |
 | --- | --- |
-| `Enter` | Read the prompt and examples. Solutions start hidden. |
-| `c` | Pick C++, Python, Java, JavaScript, Go or C# and edit your own file beside the prompt. Save with `:w`. |
-| `l` | Open the linked problem in LeetCode. The sheet marks 287 problem links with `L`. |
-| `v` | Watch the linked video (`V`, 369 entries) or search YouTube for the topic (`?`). |
-| `s` | Reveal the explanation and commented reference code where available. |
-| `o` / `O` | Open the original article or source / the full A2Z website. |
-| `x` / `*` | Toggle completion / flag for review. The header counts completions today. |
-| `f` / `F` | Choose a view / filter by words. An empty filter clears the search. |
+| `p` / `t` | Find any problem / pick a topic. |
+| `j` / `k` | Move between entries. Counts such as `5j` use relative line numbers. |
+| `Tab` / `Shift-Tab` | Jump to the next / previous unfinished exercise in this view. |
 | `[` / `]` | Jump between topics. |
-| `q` | Close the sheet or reader. |
+| `Enter` | Read the prompt, examples and constraints with solutions hidden. |
+| `c` / `C` | Code in the last language used this session / choose a language. |
+| `l` | Open the linked problem in LeetCode. The sheet marks 287 links with `L`. |
+| `v` | Watch the linked video (`▶`, 369 entries) or search YouTube. |
+| `s` | Reveal the explanation and reference code where available. |
+| `o` / `O` | Open the original problem or lesson / the full A2Z website. |
+| `x` / `*` | Toggle completion / flag for review. |
+| `f` / `F` / `Esc` | Choose a view / filter by words / clear filters. |
+| `?` / `q` | Show shortcuts / close the view. |
 
-In the reader, use `s` to show or hide solutions, `L` to choose a reference
-language, and `[` or `]` to compare approaches. The reader uses curl and Python 3
-to load individual public takeUforward articles on demand. Available languages
-and comments vary by article. Open `o` for diagrams or if the site format changes.
-Use `R` to refresh a cached article. The index, progress, cached articles and
-eight original C++ and Python example pairs work offline.
+In the reader, press `e` for examples, `s` to reveal or hide explanations and
+`a` to jump to reference code. After revealing a solution, use `L` to choose a
+reference language and `[` or `]` to compare approaches. Press `b` to return to
+your position in the sheet, `O` for the editorial or `R` to refresh the page.
+
+Press `c` to open your answer beside the prompt, or below it in a narrow window.
+New files use takeUforward's public starter code for C++, Python, Java,
+JavaScript, Go or C# when available. Python hints and JavaScript JSDoc use
+the matching Java signature where possible. Save with `:w`. Existing files
+and unsaved answers are preserved. While coding, use `,p` for the prompt,
+`,s` for the solution, `,x` for completion and `,b` for the sheet.
+
+The reader uses curl and Python 3 to cache public pages on demand. Source
+languages and comments vary. Use `o` for diagrams. Progress, cached exercises,
+and eight local C++ and Python example pairs work offline.
 
 Accepted submissions from leetcode.nvim immediately check every row with
 the same LeetCode link. To pick up solves from the website, the sheet syncs
@@ -196,7 +214,7 @@ In a LeetCode question use **Space lr** to test and **Space lS** to submit.
 `:Leet exit` closes the session and restores your project directory.
 Launching `nvim leetcode.nvim` starts a dedicated session instead.
 
-Run the offline integration check with
+Run the offline checks with `python3 -B tests/striver_parser.py` and
 `KURO_OFFLINE=1 nvim --headless -i NONE '+luafile tests/striver.lua'`.
 To rebuild the index, pipe the public sheet HTML into
 `python3 scripts/striver.py index`, review the output and update

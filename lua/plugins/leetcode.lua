@@ -11,6 +11,12 @@ return {
       editor = { reset_previous_code = false },
       logging = false,
       hooks = {
+        question_enter = {
+          function(question)
+            vim.wo[question.winid].number = true
+            vim.wo[question.winid].relativenumber = true
+          end,
+        },
         enter = {
           function()
             require("kuro.striver.sync").attach()
