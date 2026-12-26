@@ -143,6 +143,53 @@ Layout commands preserve unsaved buffers and exclude floats. They also work as
 timeout; use Ctrl-s and `Space sr` for explicit alternatives. `gr` retains the
 reference picker and waits briefly for its longer LSP aliases.
 
+## Daily DSA practice
+
+Start with `:StriverDaily` (**Space ln**) for the first unfinished exercise.
+The bundled [Striver A2Z sheet](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet)
+has 453 practice problems and 42 lessons. `:Striver` (**Space ls**) opens
+the whole sheet. Try `:Striver two sum` or `:Striver binary search` to narrow it down.
+
+| In the sheet | Action |
+| --- | --- |
+| `Enter` | Read the prompt and examples. Solutions start hidden. |
+| `c` | Pick C++, Python, Java, JavaScript, Go or C# and edit your own file beside the prompt. Save with `:w`. |
+| `l` | Open the linked problem in LeetCode. The sheet marks 287 problem links with `L`. |
+| `v` | Watch the linked video (`V`, 369 entries) or search YouTube for the topic (`?`). |
+| `s` | Reveal the explanation and commented reference code where available. |
+| `o` / `O` | Open the original article or source / the full A2Z website. |
+| `x` / `*` | Toggle completion / flag for review. The header counts completions today. |
+| `f` / `F` | Choose a view / filter by words. An empty filter clears the search. |
+| `[` / `]` | Jump between topics. |
+| `q` | Close the sheet or reader. |
+
+In the reader, use `s` to show or hide solutions, `L` to choose a reference
+language, and `[` or `]` to compare approaches. The reader uses curl and Python 3
+to load individual public takeUforward articles on demand. Available languages
+and comments vary by article. Open `o` for diagrams or if the site format changes.
+Use `R` to refresh a cached article. The index, progress, cached articles and
+eight original C++ and Python example pairs work offline.
+
+Progress is manual and local. Your solutions and progress live under
+`stdpath("data")/striver`, and editorial copies under `stdpath("cache")/striver`.
+Keep account cookies private. They never belong in this repository.
+
+### LeetCode
+
+Open [leetcode.nvim](https://github.com/kawre/leetcode.nvim) with `:Leet`
+(**Space ll**). Press `s` on its sign-in screen and follow the plugin's cookie
+prompt in Neovim. After signing in, use **Space ld** for today's challenge,
+`:Leet list` for the problem picker and `:Leet lang` to change from C++.
+In a LeetCode question use **Space lr** to test and **Space lS** to submit.
+`:Leet exit` closes the session and restores your project directory.
+Launching `nvim leetcode.nvim` starts a dedicated session instead.
+
+Run the offline integration check with
+`KURO_OFFLINE=1 nvim --headless -i NONE '+luafile tests/striver.lua'`.
+To rebuild the index, pipe the public sheet HTML into
+`python3 scripts/striver.py index`, review the output and update
+`lua/kuro/striver/sheet.json` and the expected counts in the test together.
+
 ## Dependencies
 
 - Neovim **0.12+**, Git, curl, tar, unzip, a C compiler, and **tree-sitter CLI 0.26.1+**.
